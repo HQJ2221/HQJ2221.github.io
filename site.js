@@ -29,34 +29,76 @@ if(canvas){
    points.push([p[0]+a*h-z*b*w,p[1]+b*h+z*a*w,p[2]+(x*b-y*a)*w,k%5===0])
   }
  }
- let start=performance.now(),frame
- function draw(now){
+ const control=document.querySelector('.motion')
+ let paused=reduced.matches,visible=true,time=0,last=0,frame
+ function draw(){
   const light=document.documentElement.dataset.theme==='light'
   const s=canvas.width
   ctx.clearRect(0,0,s,s)
-  const f=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/1500))
-  const angle=.38+.55*(1-f)**3,cs=Math.cos(angle),sn=Math.sin(angle)
+  const angle=.39+.21*Math.sin(time*.34),cs=Math.cos(angle),sn=Math.sin(angle)
+  const project=([x,y,z])=>[x,y*cs-z*sn]
   ctx.save()
   ctx.translate(s*.5,s*.5)
   ctx.scale(s/6.1,s/6.1)
-  ctx.rotate(-.33)
+  ctx.rotate(-.33+.12*Math.sin(time*.24))
   for(const [x,y,z,mark] of points){
    const depth=y*sn+z*cs
    ctx.fillStyle=light?(mark?'#154fc6':'#126bea'):(mark?'#b5fbff':depth>.4?'#5bcaff':'#337aff')
-   ctx.globalAlpha=Math.min(1,(.52+depth*.22+(mark?.2:0))*(.3+.7*f))
+   ctx.globalAlpha=Math.min(1,.46+depth*.21+(mark?.18:0))
    const r=(mark?.026:.016)+depth*.003
    ctx.fillRect(x,y*cs-z*sn,r,r)
   }
+  // Follow the 3D centerline with a parallel gripper and a short fading trail.
+  const t=.17+time*tau/28
+  const ink=light?'#0048be':'#8dfaff'
+  ctx.strokeStyle=ink
+  ctx.lineWidth=.015
+  ctx.lineCap='round'
+  let previous=project(center(t-.83))
+  for(let i=1;i<=80;i++){
+   const next=project(center(t-.83+.83*i/80))
+   ctx.globalAlpha=(i/80)**1.5
+   ctx.beginPath();ctx.moveTo(...previous);ctx.lineTo(...next);ctx.stroke()
+   previous=next
+  }
+  const [x,y]=previous,[u,v]=project(center(t+.002))
+  ctx.translate(x,y);ctx.rotate(Math.atan2(v-y,u-x))
+  ctx.fillStyle=light?'#003e99':'#ffffff'
+  ctx.shadowColor=ink;ctx.shadowBlur=s*.012
+  ctx.beginPath();ctx.arc(0,0,.038,0,tau);ctx.fill()
+  ctx.lineWidth=.031;ctx.strokeStyle=ctx.fillStyle
+  ctx.beginPath()
+  ctx.moveTo(-.24,0);ctx.lineTo(-.14,0)
+  for(const sign of [-1,1]){
+   ctx.moveTo(-.14,0);ctx.lineTo(-.14,.1*sign);ctx.lineTo(.025,.1*sign);ctx.lineTo(.05,.07*sign)
+  }
+  ctx.stroke()
   ctx.restore()
-  if(f<1)frame=requestAnimationFrame(draw)
+ }
+ function tick(now){
+  if(paused||!visible||document.hidden)return
+  if(now-last>=32){
+   time+=Math.min(.08,(now-last)/1000)
+   last=now
+   draw()
+  }
+  frame=requestAnimationFrame(tick)
  }
  function refresh(){
   cancelAnimationFrame(frame)
-  canvas.width=canvas.height=Math.min(1600,Math.ceil(canvas.clientWidth*Math.max(2,devicePixelRatio)))
-  draw(performance.now())
+  const size=Math.min(1400,Math.ceil(canvas.clientWidth*Math.max(2,devicePixelRatio)))
+  if(canvas.width!==size)canvas.width=canvas.height=size
+  last=performance.now()
+  control.dataset.paused=paused
+  control.setAttribute('aria-label',(paused?control.dataset.play:control.dataset.pause)+' '+control.textContent)
+  draw()
+  if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick)
  }
+ control.onclick=()=>{paused=!paused;refresh()}
  new ResizeObserver(refresh).observe(canvas)
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(canvas)
  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
- reduced.addEventListener('change',refresh)
+ reduced.addEventListener('change',()=>{paused=reduced.matches;refresh()})
+ document.addEventListener('visibilitychange',refresh)
  refresh()
 }
