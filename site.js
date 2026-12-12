@@ -2,7 +2,7 @@ const filters=document.querySelector('.filters')
 if(filters){
  const apply=tag=>{
   for(const button of filters.querySelectorAll('button'))button.setAttribute('aria-pressed',button.value===tag)
-  for(const item of document.querySelectorAll('[data-tags]'))item.hidden=!!tag&&!JSON.parse(item.dataset.tags).includes(tag)
+  for(const item of document.querySelectorAll('[data-categories]'))item.hidden=!!tag&&!JSON.parse(item.dataset.categories).includes(tag)
  }
  filters.onclick=e=>{
   const button=e.target.closest('button')

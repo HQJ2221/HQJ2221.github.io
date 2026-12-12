@@ -126,3 +126,8 @@ canvas{position:absolute;width:36%;right:-3%;display:none}
 .motion{position:static;font-size:11px;padding:6px 0}
 .panel canvas{right:-2%}
 }
+/* Article tags are descriptive, separate from the category buttons. */
+.tags{display:flex;flex-wrap:wrap;gap:7px 9px;margin-top:12px}
+.tags span{max-width:100%;padding:4px 12px;border-radius:999px;background:#98b2dc21;color:#c0d0e7;font:400 13px/1.5 "Segoe UI","Noto Sans SC Variable",sans-serif}
+[data-theme=light] .tags span{background:#eaeef4;color:#48566b}
+@media(max-width:760px){.tags{gap:5px}.tags span{font-size:12px;padding:3px 9px}}
