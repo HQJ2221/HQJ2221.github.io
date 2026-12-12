@@ -1,16 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主页 · Steven</title>
- <script>document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+ <script>document.documentElement.dataset.theme=localStorage.theme||'dark'</script>
  <link rel="stylesheet" href="style.css"></head>
  <body class="home"><header><a class="logo" href="index.html"><i></i>Steven</a>
  <nav><a aria-current="page" href="index.html">主页</a><a  href="research.html">研究</a><a  href="blog.html">博客</a><a  href="contact.html">联系方式</a></nav>
  <aside><a href="en-index.html" lang="en">EN</a><button aria-label="切换深浅主题" onclick="let d=document.documentElement.dataset;localStorage.theme=d.theme=d.theme==='dark'?'light':'dark'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button></aside></header>
- <main><section class="landing"><div class="panel">
- <small>ROBOT LEARNING</small><h1>你好，我是 <strong>Steven</strong></h1>
+ <main><section class="landing"><div class="panel"><canvas aria-hidden="true"></canvas>
+ <small>ROBOT LEARNING</small><h1>Steven<b>.</b></h1>
  <p>我研究机器人如何从示范中学习，以及如何在掌握新技能时保留已有能力。我做过机器人持续学习和第一视角视频数据处理，目前主要关注 Robot-Use Agent（RUA）。</p><div class="edu"><span> 硕士 · 2026–至今</span><span> 本科 · 2022–2026</span></div>
  <div class="quick"><a href="contact.html">联系方式 ↗</a><a href="https://github.com/HQJ2221">GitHub ↗</a></div></div>
+
  <a class="down" href="#selected">探索研究 ↓</a></section>
  <section id="selected">
  <div class="heading"><h2>精选研究</h2><a href="research.html">全部研究 →</a></div>
- <a class="row full" data-tags="[&quot;Continual Learning&quot;,&quot;Robotics&quot;]" href="research-learning.html"><img class="cover" src="arm.svg" alt=""><div><h3>机器人如何在学习新技能时保留旧技能？</h3><p>一个学会开抽屉的机器人，在学习整理桌面后，还能像以前一样打开抽屉吗？我关注连续学习中，新任务的训练如何影响已有动作的稳定性。</p><small>Continual Learning &nbsp; / &nbsp; Robotics</small></div><span class="arrow">↗</span></a><a class="row full" data-tags="[&quot;Egocentric Vision&quot;,&quot;Robotics&quot;]" href="research-vision.html"><img class="cover" src="vision.svg" alt=""><div><h3>从第一视角视频中学习操作技能</h3><p>人在拿起杯子、放回物品时，手和物体的相对运动记录了操作过程。我关注如何从这些视频中提取机器人可以利用的示范。</p><small>Egocentric Vision &nbsp; / &nbsp; Robotics</small></div><span class="arrow">↗</span></a>
+ <a class="row full" data-tags="[&quot;Continual Learning&quot;,&quot;Robotics&quot;]" href="research-learning.html"><img class="cover " src="arm.svg" alt=""><div><h3>机器人如何在学习新技能时保留旧技能？</h3><p>一个学会开抽屉的机器人，在学习整理桌面后，还能像以前一样打开抽屉吗？我关注连续学习中，新任务的训练如何影响已有动作的稳定性。</p><small>Continual Learning &nbsp; / &nbsp; Robotics</small></div><span class="arrow">↗</span></a><a class="row full" data-tags="[&quot;Egocentric Vision&quot;,&quot;Robotics&quot;]" href="research-vision.html"><img class="cover " src="vision.svg" alt=""><div><h3>从第一视角视频中学习操作技能</h3><p>人在拿起杯子、放回物品时，手和物体的相对运动记录了操作过程。我关注如何从这些视频中提取机器人可以利用的示范。</p><small>Egocentric Vision &nbsp; / &nbsp; Robotics</small></div><span class="arrow">↗</span></a>
  </section><section class="interests"><h2>研究兴趣</h2><span>Robot-Use Agent（RUA）</span><span>机器人持续学习</span><span>从人类示范中学习</span></section></main><footer>© Steven<a href="#top">回到顶部 ↑</a></footer>
- <script>document.querySelectorAll('select').forEach(s=>{s.onchange=()=>document.querySelectorAll('[data-tags]').forEach(a=>a.hidden=s.value&&!JSON.parse(a.dataset.tags).includes(s.value));s.onchange()})</script></body></html>
+ <script src="site.js"></script></body></html>
