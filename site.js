@@ -102,3 +102,60 @@ if(canvas){
  document.addEventListener('visibilitychange',refresh)
  refresh()
 }
+const article=document.querySelector('main>article')
+if(article){
+ const all=[...article.querySelectorAll('.body :is(h1,h2,h3,h4,h5,h6)')].filter(h=>!h.closest('blockquote')&&h.textContent.trim())
+ const levels=[...new Set(all.map(h=>h.tagName))].sort().slice(0,2)
+ const headings=all.filter(h=>levels.includes(h.tagName))
+ if(headings.length)setupContents(headings)
+}
+function setupContents(headings){
+ const compact=matchMedia('(max-width:960px)')
+ const toc=document.createElement('details')
+ toc.className='toc'
+ toc.innerHTML='<summary></summary><div></div>'
+ toc.querySelector('summary').textContent=document.documentElement.lang==='en'?'On this page':'本页目录'
+ const list=toc.lastChild
+ const links=headings.map((heading,i)=>{
+  if(!heading.id)heading.id='section-'+(i+1)
+  const link=document.createElement('a')
+  link.href='#'+encodeURIComponent(heading.id)
+  const label=heading.cloneNode(true)
+  label.querySelectorAll('.katex-mathml').forEach(n=>n.remove())
+  link.textContent=label.textContent.trim()
+  if(heading.tagName!==headings[0].tagName)link.className='child'
+  link.onclick=()=>{if(compact.matches)toc.open=false}
+  list.append(link)
+  return link
+ })
+ article.parentElement.classList.add('reading')
+ article.before(toc)
+ const layout=()=>{toc.open=!compact.matches}
+ compact.addEventListener('change',layout)
+ layout()
+ let active=-1,queued=false
+ function highlight(){
+  queued=false
+  let index=0
+  const threshold=compact.matches?96:54
+  for(let i=0;i<headings.length&&headings[i].getBoundingClientRect().top<=threshold;i++)index=i
+  if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2)index=headings.length-1
+  if(index===active)return
+  links[active]?.removeAttribute('aria-current')
+  const link=links[index]
+  link.setAttribute('aria-current','location')
+  active=index
+  const y=link.offsetTop-list.scrollTop
+  if(y<0||y+link.offsetHeight>list.clientHeight)list.scrollTop=link.offsetTop-list.clientHeight/3
+ }
+ function update(){if(!queued){queued=true;requestAnimationFrame(highlight)}}
+ window.addEventListener('scroll',update,{passive:true})
+ window.addEventListener('resize',update)
+ window.addEventListener('load',()=>{
+  const target=headings.find(h=>'#'+encodeURIComponent(h.id)===location.hash)
+  if(target)target.scrollIntoView({behavior:'instant'})
+  update()
+ })
+ toc.addEventListener('toggle',()=>{active=-1;links.forEach(a=>a.removeAttribute('aria-current'));update()})
+ highlight()
+}
