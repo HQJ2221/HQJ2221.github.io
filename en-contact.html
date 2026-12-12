@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact · Steven</title>
  <script>document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
  <link rel="stylesheet" href="style.css"></head>
- <body><header><a class="logo" href="en-index.html"><i></i>Steven</a>
+ <body class=""><header><a class="logo" href="en-index.html"><i></i>Steven</a>
  <nav><a  href="en-index.html">Home</a><a  href="en-research.html">Research</a><a  href="en-blog.html">Blog</a><a aria-current="page" href="en-contact.html">Contact</a></nav>
  <aside><a href="contact.html" lang="zh">中文</a><button aria-label="Toggle theme" onclick="let d=document.documentElement.dataset;localStorage.theme=d.theme=d.theme==='dark'?'light':'dark'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button></aside></header>
- <main><div class="heading sub"><h1>Contact</h1></div><a class="row" href="https://github.com/HQJ2221"><small>GitHub</small><h3>HQJ2221</h3><span class="arrow">↗</span></a></main><footer>© Steven<a href="#top">Back to top ↑</a></footer>
+ <main><div class="heading sub"><h1>Contact</h1></div><a class="row" href="https://github.com/HQJ2221"><small>GitHub</small><h3>HQJ2221</h3><span class="arrow">↗</span></a><section class="about"><h2>About this site</h2><p>I started this site on Hexo to share course notes. Today I write research notes and blog posts in Markdown and keep my profile in JSON. Node.js builds the static pages, which I publish on GitHub Pages.</p></section></main><footer>© Steven<a href="#top">Back to top ↑</a></footer>
  <script>document.querySelectorAll('select').forEach(s=>{s.onchange=()=>document.querySelectorAll('[data-tags]').forEach(a=>a.hidden=s.value&&!JSON.parse(a.dataset.tags).includes(s.value));s.onchange()})</script></body></html>

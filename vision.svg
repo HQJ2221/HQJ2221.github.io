@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300">
+<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#b3d4fa" fill="none"/></pattern></defs>
+<rect width="440" height="300" fill="url(#grid)"/>
+<g stroke="#1756ba" stroke-width="4" fill="none" stroke-linecap="round"><path d="M34 70V30H80M360 30H406V70M34 230V270H80M360 270H406V230"/>
+<circle cx="61" cy="56" r="6" fill="#1756ba"/>
+<ellipse cx="187" cy="210" rx="102" ry="19" fill="#c8dfff" stroke="none"/>
+<path d="M223 118C306 90 304 187 220 178" stroke-width="15"/>
+<path fill="#4284ed" d="M115 95L127 190C130 222 226 220 229 190L242 95"/>
+<ellipse cx="178" cy="95" rx="64" ry="20" fill="white"/>
+<ellipse cx="178" cy="99" rx="50" ry="12" fill="#8cc4ff" stroke="none"/>
+<path d="M138 132l5 51" stroke="#fff"/>
+<path fill="#fff" d="M348 300L305 250Q265 247 234 220L194 186Q188 171 203 169L245 187L247 140L218 109Q215 91 232 93L274 121L294 161L278 112Q279 100 293 104L325 150L335 175L331 153Q336 139 348 152L365 180L372 219L438 298"/>
+<path stroke="#15afc0" d="M200 179L247 200L305 224L262 145L226 101M305 224L311 165L288 111M305 224L354 184L342 158M305 224L359 257"/>
+<g fill="#fff" stroke="#15afc0"><circle cx="200" cy="179" r="6"/><circle cx="247" cy="200" r="6"/><circle cx="305" cy="224" r="6"/><circle cx="262" cy="145" r="6"/><circle cx="226" cy="101" r="6"/><circle cx="311" cy="165" r="6"/><circle cx="288" cy="111" r="6"/><circle cx="354" cy="184" r="6"/><circle cx="342" cy="158" r="6"/><circle cx="359" cy="257" r="6"/></g></g></svg>
