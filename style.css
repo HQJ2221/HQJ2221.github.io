@@ -51,7 +51,7 @@ canvas{display:block;width:100%;aspect-ratio:1;background:radial-gradient(closes
 .row div small{display:block;margin-top:12px;color:var(--accent)}
 .arrow{font-size:24px}
 .row:hover .arrow{transform:translate(3px,-3px)}
-.cover{width:100%;aspect-ratio:16/9;object-fit:contain;background:#dcecff;border-radius:12px}
+.cover{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#dcecff;border-radius:12px}
 .cover.crop{object-fit:cover}
 .interests,.about{margin-top:56px}
 .interests span{display:inline-block;margin:16px 25px 0 0}
@@ -192,3 +192,5 @@ canvas{position:absolute;width:36%;right:-3%;display:none}
 .edu{gap:3px 10px;font-size:12px}
 .activity,.quick{margin-top:12px}
 }
+
+.retry-image{margin:10px auto;padding:6px 14px;color:var(--accent);border:1px solid var(--line);border-radius:8px}

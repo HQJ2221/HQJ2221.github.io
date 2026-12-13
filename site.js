@@ -159,3 +159,31 @@ function setupContents(headings){
  toc.addEventListener('toggle',()=>{active=-1;links.forEach(a=>a.removeAttribute('aria-current'));update()})
  highlight()
 }
+// A failed responsive request gets one retry against the original asset.
+for(const image of document.querySelectorAll('main img[loading="lazy"]')){
+ let retried=false
+ function retry(){
+  image.removeAttribute('srcset')
+  image.removeAttribute('sizes')
+  image.loading='eager'
+  image.src=image.getAttribute('src')
+ }
+ function failed(){
+  if(!retried){
+   retried=true
+   setTimeout(retry,700)
+   return
+  }
+  if(image.nextElementSibling?.classList.contains('retry-image'))return
+  const button=document.createElement('button')
+  button.className='retry-image'
+  button.textContent=document.documentElement.lang==='en'?'Retry image ↻':'重新加载图片 ↻'
+  button.onclick=e=>{e.preventDefault();button.remove();retry()}
+  const anchor=image.closest('a')
+  if(anchor)anchor.after(button)
+  else image.after(button)
+  image.addEventListener('load',()=>button.remove(),{once:true})
+ }
+ image.addEventListener('error',failed)
+ if(image.complete&&!image.naturalWidth&&image.getAttribute('src'))failed()
+}
