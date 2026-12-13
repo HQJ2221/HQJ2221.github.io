@@ -67,8 +67,10 @@ article h1{margin:30px 0 18px;font-size:clamp(28px,4vw,46px)}
 .body p{margin:1em 0;color:inherit}
 .body a{text-decoration:underline}
 .body img{display:block;max-width:100%;height:auto;margin:20px auto;zoom:1!important}
-pre,code,kbd,samp,.katex-error,.body .katex .mathtt{font-family:var(--mono);font-size:.92em}
-pre,table,.katex-display{display:block;overflow:auto}
+pre,code,kbd,samp,.katex-error{font-family:var(--mono);font-size:.92em}
+pre,table{display:block;overflow:auto}
+.body .katex-display{overflow-x:auto;overflow-y:hidden;padding:.35em 0}
+.body .katex{overflow-wrap:normal;letter-spacing:normal}
 td,th{border:1px solid var(--line);padding:6px}
 pre{background:var(--tint);margin:16px 0;padding:16px;border-radius:8px}
 pre code{font-size:inherit}
@@ -194,3 +196,7 @@ canvas{position:absolute;width:36%;right:-3%;display:none}
 }
 
 .retry-image{margin:10px auto;padding:6px 14px;color:var(--accent);border:1px solid var(--line);border-radius:8px}
+
+.body .katex-display>.katex{min-width:max-content}
+.body .katex-display .katex-html:has(>.katex-tag){padding-inline:3em}
+.body .wide-math{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:.3em 0;white-space:nowrap}

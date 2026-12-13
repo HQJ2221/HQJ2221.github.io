@@ -187,3 +187,20 @@ for(const image of document.querySelectorAll('main img[loading="lazy"]')){
  image.addEventListener('error',failed)
  if(image.complete&&!image.naturalWidth&&image.getAttribute('src'))failed()
 }
+
+// Keep inline math on the text baseline unless a single unbreakable
+// TeX group exceeds the available line width.
+if(article){
+ const formulas=[...article.querySelectorAll('.body .katex')].filter(e=>!e.closest('.katex-display'))
+ function fitMath(){
+  const sizes=formulas.map(e=>{
+   const width=e.closest('p,li,blockquote,div.body')?.clientWidth||article.clientWidth
+   return [...e.querySelectorAll('.katex-html > .katex-base')].some(g=>g.offsetWidth>width-2)
+  })
+  formulas.forEach((e,i)=>e.classList.toggle('wide-math',sizes[i]))
+ }
+ if(formulas.length){
+  document.fonts.ready.then(fitMath)
+  window.addEventListener('resize',fitMath)
+ }
+}
