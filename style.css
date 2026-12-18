@@ -200,3 +200,7 @@ canvas{position:absolute;width:36%;right:-3%;display:none}
 .body .katex-display>.katex{min-width:max-content}
 .body .katex-display .katex-html:has(>.katex-tag){padding-inline:3em}
 .body .wide-math{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:.3em 0;white-space:nowrap}
+.back-top{position:fixed;z-index:5;bottom:calc(24px + env(safe-area-inset-bottom));right:clamp(14px,2.3vw,40px);width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--accent);box-shadow:0 5px 22px #04133330}
+.back-top[hidden]{display:none}
+.back-top:hover,.back-top:focus-visible{background:var(--tint);border-color:var(--accent)}
+@media(max-width:960px){.reading+footer{padding-right:50px}}

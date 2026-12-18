@@ -13,68 +13,97 @@ const canvas=document.querySelector('canvas')
 if(canvas){
  const ctx=canvas.getContext('2d'),tau=2*Math.PI
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- // A torus knot sampled in orthogonal rings along its tangent.
- function center(t){
-  const r=1.62+.58*Math.cos(3*t)
-  return [r*Math.cos(2*t),r*Math.sin(2*t),.9*Math.sin(3*t)]
- }
- const unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)}
- const points=[]
- for(let i=0;i<260;i++){
-  const t=i*tau/260,p=center(t)
-  const [x,y,z]=unit(center(t+.0001).map((a,j)=>a-p[j]))
-  const [a,b]=unit([-y,x])
-  for(let k=0;k<40;k++){
-   const u=k*tau/40,h=.51*Math.cos(u),w=.51*Math.sin(u)
-   points.push([p[0]+a*h-z*b*w,p[1]+b*h+z*a*w,p[2]+(x*b-y*a)*w,k%5===0])
+ // Equal masses, G=1. Integrate one period of the figure-eight choreography
+ // with velocity Verlet. Replay the sampled orbit to prevent long-term drift.
+ const steps=3600,dt=6.32591398/steps
+ const bodies=[
+  [-.97000436,.24308753,.466203685,.43236573],
+  [.97000436,-.24308753,.466203685,.43236573],
+  [0,0,-.93240737,-.86473146]
+ ]
+ function forces(){
+  const a=[[0,0],[0,0],[0,0]]
+  for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){
+   const dx=bodies[j][0]-bodies[i][0],dy=bodies[j][1]-bodies[i][1]
+   const k=(dx*dx+dy*dy)**-1.5
+   a[i][0]+=dx*k;a[i][1]+=dy*k
+   a[j][0]-=dx*k;a[j][1]-=dy*k
   }
+  return a
  }
+ const tracks=bodies.map(()=>[])
+ let accel=forces()
+ for(let n=0;n<steps;n++){
+  bodies.forEach((b,i)=>{
+   tracks[i].push([b[0],b[1]])
+   for(let d=0;d<2;d++){
+    b[d+2]+=accel[i][d]*dt/2
+    b[d]+=b[d+2]*dt
+   }
+  })
+  accel=forces()
+  bodies.forEach((b,i)=>{for(let d=0;d<2;d++)b[d+2]+=accel[i][d]*dt/2})
+ }
+ let seed=73
+ const random=()=>((seed=seed*16807%2147483647)/2147483647)
+ const stars=Array.from({length:420},()=>[random()*tau,Math.sqrt(random())*246,random()])
  const control=document.querySelector('.motion')
  let paused=reduced.matches,visible=true,time=0,last=0,frame
  function draw(){
   const light=document.documentElement.dataset.theme==='light'
-  const s=canvas.width
-  ctx.clearRect(0,0,s,s)
-  const angle=.39+.21*Math.sin(time*.34),cs=Math.cos(angle),sn=Math.sin(angle)
-  const project=([x,y,z])=>[x,y*cs-z*sn]
+  const palette=light?['#1352d9','#a74809','#007f93']:['#69a9ff','#ffbd72','#61f6ed']
+  const ink=light?'#3261aa':'#a9d8ff'
+  const size=canvas.width
+  ctx.clearRect(0,0,size,size)
   ctx.save()
-  ctx.translate(s*.5,s*.5)
-  ctx.scale(s/6.1,s/6.1)
-  ctx.rotate(-.33+.12*Math.sin(time*.24))
-  for(const [x,y,z,mark] of points){
-   const depth=y*sn+z*cs
-   ctx.fillStyle=light?(mark?'#154fc6':'#126bea'):(mark?'#b5fbff':depth>.4?'#5bcaff':'#337aff')
-   ctx.globalAlpha=Math.min(1,.46+depth*.21+(mark?.18:0))
-   const r=(mark?.026:.016)+depth*.003
-   ctx.fillRect(x,y*cs-z*sn,r,r)
+  ctx.translate(size/2,size/2)
+  ctx.scale(size/500,size/500)
+  ctx.fillStyle=ink
+  for(const [a,r,l] of stars){
+   const x=Math.cos(a)*r,y=Math.sin(a)*r
+   ctx.globalAlpha=(.35+.25*Math.cos(time*.8+a*12))*l*Math.min(1,(250-r)/48)
+   ctx.fillRect(x,y,1+l,1+l)
+   if(l>.97){ctx.fillRect(x-3,y,8,1);ctx.fillRect(x,y-3,1,8)}
   }
-  // Follow the 3D centerline with a parallel gripper and a short fading trail.
-  const t=.17+time*tau/28
-  const ink=light?'#0048be':'#8dfaff'
   ctx.strokeStyle=ink
-  ctx.lineWidth=.015
-  ctx.lineCap='round'
-  let previous=project(center(t-.83))
-  for(let i=1;i<=80;i++){
-   const next=project(center(t-.83+.83*i/80))
-   ctx.globalAlpha=(i/80)**1.5
-   ctx.beginPath();ctx.moveTo(...previous);ctx.lineTo(...next);ctx.stroke()
-   previous=next
+  ctx.lineWidth=.65
+  ctx.globalAlpha=.23
+  ctx.beginPath();ctx.arc(0,0,220,0,tau);ctx.stroke()
+  for(let n=0;n<120;n++){
+   ctx.rotate(tau/120)
+   ctx.fillRect(224,-.55,n%10===0?9:n%5===0?5:2,1.1)
   }
-  const [x,y]=previous,[u,v]=project(center(t+.002))
-  ctx.translate(x,y);ctx.rotate(Math.atan2(v-y,u-x))
-  ctx.fillStyle=light?'#003e99':'#ffffff'
-  ctx.shadowColor=ink;ctx.shadowBlur=s*.012
-  ctx.beginPath();ctx.arc(0,0,.038,0,tau);ctx.fill()
-  ctx.lineWidth=.031;ctx.strokeStyle=ctx.fillStyle
+  ctx.rotate(-.56+.12*Math.sin(time*.18))
+  const pos=(i,n)=>tracks[i][(n+steps)%steps].map(x=>x*203)
   ctx.beginPath()
-  ctx.moveTo(-.24,0);ctx.lineTo(-.14,0)
-  for(const sign of [-1,1]){
-   ctx.moveTo(-.14,0);ctx.lineTo(-.14,.1*sign);ctx.lineTo(.025,.1*sign);ctx.lineTo(.05,.07*sign)
+  for(let n=0;n<steps;n+=4)ctx.lineTo(...pos(0,n))
+  ctx.closePath();ctx.globalAlpha=.4;ctx.lineWidth=1;ctx.stroke()
+  const at=Math.floor((.056+time/22)%1*steps)
+  for(let i=0;i<3;i++){
+   const color=palette[i]
+   ctx.lineCap='round'
+   ctx.strokeStyle=color
+   for(let n=0;n<180;n++){
+    const j=at-900+5*n
+    ctx.globalAlpha=(n+1)/180
+    ctx.lineWidth=.7+1.7*n/180
+    ctx.beginPath();ctx.moveTo(...pos(i,j));ctx.lineTo(...pos(i,j+5));ctx.stroke()
+   }
+   const [x,y]=pos(i,at)
+   ctx.save();ctx.translate(x,y)
+   ctx.globalAlpha=1
+   const glow=ctx.createRadialGradient(0,0,3,0,0,58)
+   glow.addColorStop(0,color+'ff');glow.addColorStop(.22,color+'72');glow.addColorStop(1,color+'00')
+   ctx.fillStyle=glow;ctx.fillRect(-58,-58,116,116)
+   const core=ctx.createRadialGradient(-2,-3,0,0,0,10)
+   core.addColorStop(0,'#ffffff');core.addColorStop(.45,light?color:'#fffdf4');core.addColorStop(1,color)
+   ctx.fillStyle=core
+   ctx.beginPath();ctx.arc(0,0,9,0,tau);ctx.fill()
+   ctx.restore()
   }
-  ctx.stroke()
   ctx.restore()
  }
+
  function tick(now){
   if(paused||!visible||document.hidden)return
   if(now-last>=32){
@@ -204,3 +233,62 @@ if(article){
   window.addEventListener('resize',fitMath)
  }
 }
+
+if(article){
+ const topLink=document.createElement('a')
+ topLink.href='#top'
+ topLink.className='back-top'
+ topLink.title=document.documentElement.lang==='en'?'Back to top':'回到顶部'
+ topLink.setAttribute('aria-label',topLink.title)
+ topLink.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M5 14l7-7 7 7M12 7v14"/></svg>'
+ document.body.append(topLink)
+ function showTop(){topLink.hidden=scrollY<Math.max(1,Math.min(320,innerHeight*.36,(document.documentElement.scrollHeight-innerHeight)*.5))}
+ window.addEventListener('scroll',showTop,{passive:true})
+ window.addEventListener('resize',showTop)
+ showTop()
+
+ // Preserve authored colors in light mode. Lighten only insufficient contrast
+ // against the dark reading background, retaining hue and emphasis.
+ const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
+ ctx.canvas.width=ctx.canvas.height=1
+ const colors=new Map()
+ function luminance(rgb){
+  const [r,g,b]=rgb.map(v=>v<=10?v/3294.6:((v/255+.055)/1.055)**2.4)
+  return .2126*r+.7152*g+.0722*b
+ }
+ function readable(color){
+  if(colors.has(color))return colors.get(color)
+  ctx.clearRect(0,0,1,1)
+  ctx.fillStyle=color;ctx.fillRect(0,0,1,1)
+  const [r,g,b,a]=ctx.getImageData(0,0,1,1).data
+  const rgb=[r,g,b],bg=[7,18,37]
+  const ratio=c=>(luminance(c)+.05)/(luminance(bg)+.05)
+  let result=''
+  if(a===255&&ratio(rgb)<5.5){
+   let mix=.1,next
+   do{next=rgb.map((v,i)=>Math.round(v+(bg[i]*.25+244-v)*mix));mix+=.025}while(ratio(next)<7&&mix<1)
+   result='rgb('+next.join(',')+')'
+  }
+  colors.set(color,result)
+  return result
+ }
+ const items=[]
+ for(const el of article.querySelectorAll('.body [color],.body [style*=color i]')){
+  const color=el.style.color||el.getAttribute('color')
+  if(!color||el.closest('.katex,pre,code,svg')||!CSS.supports('color',color)||/var\(|currentcolor|inherit/i.test(color))continue
+  const replacement=readable(color)
+  if(replacement)items.push([el,replacement,el.style.color,el.style.getPropertyPriority('color')])
+ }
+ function adaptColors(){
+  const dark=document.documentElement.dataset.theme!=='light'
+  for(const [el,replacement,original,priority] of items){
+   const prop=el.tagName==='HR'?'border-color':'color'
+   if(dark)el.style.setProperty(prop,replacement,'important')
+   else if(original)el.style.setProperty(prop,original,priority)
+   else el.style.removeProperty(prop)
+  }
+ }
+ adaptColors()
+ new MutationObserver(adaptColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+}
+
