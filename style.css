@@ -92,7 +92,7 @@ nav{order:3;width:100%;gap:0;font-size:14px}
 .panel p{font-size:16px}
 .panel small{font-size:10px;letter-spacing:.04em}
 canvas{position:absolute;width:36%;right:-3%;display:none}
-.panel canvas{display:block;top:-12px}
+.panel canvas{display:block;top:-18px}
 .down{bottom:20px}
 .row,.row.full{grid-template-columns:1fr auto;gap:10px}
 .row>small,.full .cover{grid-column:1/-1}
@@ -111,7 +111,7 @@ canvas{position:absolute;width:36%;right:-3%;display:none}
 .panel canvas{position:absolute;right:0;width:48%;top:50%;translate:0 calc(-50% - 38px)}
 .landing{min-height:max(calc(100svh - var(--head)),min(55vw,680px))}
 }
-@media(max-width:760px){.panel{display:block} .panel canvas{width:min(36%,135px)}}
+@media(max-width:760px){.panel{display:block} .panel canvas{width:min(34%,122px)}}
 .identity{display:flex;gap:clamp(14px,1.6vw,24px);align-items:center;margin:14px 0 24px}
 .identity img{width:clamp(58px,6vw,88px);aspect-ratio:1;border-radius:50%;display:block;background:#e9f5ff;border:2px solid var(--accent)}
 .identity a{flex-shrink:0}
@@ -185,7 +185,7 @@ canvas{position:absolute;width:36%;right:-3%;display:none}
 }
 @media(max-width:760px) and (max-height:700px){
 .panel p{font-size:14px}
-.identity{margin:8px 0 20px}
+.identity{margin:8px 0 28px}
 .edu{margin-top:10px}
 .landing{padding-top:16px}
 }@media(max-width:370px) and (max-height:630px){
@@ -204,3 +204,4 @@ canvas{position:absolute;width:36%;right:-3%;display:none}
 .back-top[hidden]{display:none}
 .back-top:hover,.back-top:focus-visible{background:var(--tint);border-color:var(--accent)}
 @media(max-width:960px){.reading+footer{padding-right:50px}}
+
